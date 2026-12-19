@@ -1,6 +1,6 @@
 # event-seq-default-check
 
-A small, honest test harness for the question an event foundation model has to answer at a lender. Does a representation learned from raw transaction histories, with no labels, add anything to the hand-built aggregate features that a tree model already uses for default prediction? And how big does that lift have to be before it is more than noise?
+A small test harness for the question an event foundation model has to answer at a lender. Does a representation learned from raw transaction histories, with no labels, add anything to the hand-built aggregate features that a tree model already uses for default prediction? And how big does that lift have to be before it is more than noise?
 
 It runs end to end on a public bank dataset, cuts every account at its loan date, and reports each model with bootstrap intervals and a paired comparison against the tree baseline.
 
@@ -44,9 +44,9 @@ PR-AUC is the mean over 20 CV repeats. The interval is a 95% bootstrap over loan
 | LEAKY_hand_gbm | 0.988 | 0.961 to 1.000 | 0.993 | 0.908 | 0.269 | 1.000 |
 | LEAKY_gru_logit | 0.742 | 0.657 to 0.835 | 0.940 | 0.671 | 0.033 | 0.703 |
 
-What the numbers say.
+What the data shows.
 
-- **The label-free encoder learns real credit signal.** With no labels at all during pretraining, a logistic model on the GRU embedding alone reaches ROC-AUC 0.871, close to the hand-feature GBM at 0.881. The plain bag-of-events baseline only gets 0.804, so the sequence model is picking up order and timing, not only event counts.
+- **The label-free encoder learns real credit signal.** With no labels at all during pretraining, a logistic model on the GRU embedding alone reaches ROC-AUC 0.871, close to the hand-feature GBM at 0.881. On PR-AUC it trails more clearly, 0.564 vs 0.688, with a paired interval from -0.252 to -0.044. The plain bag-of-events baseline only gets 0.804, so the sequence model is picking up order and timing, not only event counts.
 - **Adding the embedding to the tree model helps a little, and the interval is wide.** hand+gru_gbm has the best PR-AUC (0.712) and ROC-AUC (0.908). The paired lift over hand_gbm is 0.022 PR-AUC, with a 95% interval from -0.033 to 0.076. It beats the baseline in a 0.776 share of bootstrap resamples. With <!--n:n_bad-->76 bad loans that is suggestive, not proven.
 - **The CV split alone moves PR-AUC by about 0.1.** Across the 20 repeats, hand_gbm ranges from 0.636 to 0.733. Any single-split comparison at this size can show a lift or a loss in either direction.
 - **The temporal holdout reorders the models.** On 1997 to 1998 loans, hand_logit scores 0.814 and hand_gbm 0.465, the reverse of the CV ranking. Test bad rate is 0.085. Thirty positives is too few to trust either number on its own.
